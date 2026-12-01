@@ -7,7 +7,7 @@ name = "graveyard-git"
 version = "0.1.0"
 description = "Search the code your project deleted, and find out why it died."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "MIT" }
 authors = [{ name = "Jeonghan Lee" }]
 dependencies = []

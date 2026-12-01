@@ -40,10 +40,14 @@ def web_base(repo: Path) -> str | None:
     return f"https://{m.group(1)}/{m.group(2)}" if m else None
 
 
+def _dt(s: str) -> datetime:
+    return datetime.fromisoformat(s.replace("Z", "+00:00"))       # Python < 3.11 rejects 'Z'
+
+
 def lifetime(born: str | None, died: str) -> str:
     if not born:
         return "since before the history starts"
-    sec = (datetime.fromisoformat(died) - datetime.fromisoformat(born)).total_seconds()
+    sec = (_dt(died) - _dt(born)).total_seconds()
     if sec < 3600:
         return f"{max(1, round(sec / 60))} minutes"
     if sec < 86400:
@@ -110,7 +114,7 @@ def cmd_stats(repo: Path) -> int:
     print(f"{total} functions and classes buried in this history.\n")
     print("Shortest lives:")
     rows = [r for r in con.execute("SELECT * FROM tomb WHERE born IS NOT NULL").fetchall()]
-    rows.sort(key=lambda r: datetime.fromisoformat(r["died"]) - datetime.fromisoformat(r["born"]))
+    rows.sort(key=lambda r: _dt(r["died"]) - _dt(r["born"]))
     for r in rows[:5]:
         print("  " + show(r, base).replace("\n", "\n  "))
     print("\nBiggest funerals (most definitions removed in one commit):")
